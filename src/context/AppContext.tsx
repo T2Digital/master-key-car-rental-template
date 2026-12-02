@@ -21,6 +21,7 @@ import {
   initialInvoices,
   initialBookings 
 } from '../data/initialData';
+import { auth } from '../lib/firebase';
 import { firestoreSync } from '../services/firestoreSync';
 import { resolveCarRentalBrandSlug } from '../tenantBootstrap';
 
@@ -167,9 +168,17 @@ const STORAGE_KEYS = {
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const customBrandSlug = resolveCarRentalBrandSlug();
   const [cars, setCars] = useState<Car[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.CARS);
-    return saved ? JSON.parse(saved) : initialCars;
+    if (saved) return JSON.parse(saved);
+    if (customBrandSlug) {
+      return initialCars.map((car) => ({
+        ...car,
+        plateNumber: String(car.plateNumber || '').replace(/^م\s*ك/g, 'ع ق'),
+      }));
+    }
+    return initialCars;
   });
 
   const [customers, setCustomers] = useState<Customer[]>(() => {
@@ -204,6 +213,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (saved) parsedSaved = JSON.parse(saved);
     } catch {}
     const b = (typeof window !== 'undefined' && (window as any).__TENANT_BRAND__) || null;
+    if (customBrandSlug) {
+      return {
+        ...companyInfo,
+        name: b?.name || parsedSaved.name || 'معرض تأجير السيارات',
+        commercialRecord: b?.commercialRegister ?? parsedSaved.commercialRecord ?? '',
+        taxCard: b?.taxCardNumber ?? parsedSaved.taxCard ?? '',
+        representativeName: parsedSaved.representativeName || 'المدير التنفيذي',
+        representativeNationalId: parsedSaved.representativeNationalId || '',
+        representativeTitle: parsedSaved.representativeTitle || 'مدير الشركة',
+        phone: b?.phone || parsedSaved.phone || '',
+        officePhone: b?.phone || parsedSaved.officePhone || '',
+        email: b?.adminEmail || parsedSaved.email || '',
+        courtJurisdiction: b?.address || parsedSaved.courtJurisdiction || '',
+        dailyKmAllowance: parsedSaved.dailyKmAllowance || companyInfo.dailyKmAllowance,
+      };
+    }
     return {
       ...companyInfo,
       ...parsedSaved,
@@ -251,6 +276,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let isMounted = true;
 
     async function initFirestore() {
+      if (customBrandSlug && !auth.currentUser) {
+        if (isMounted) setCloudStatus('offline');
+        return;
+      }
       try {
         const isConnected = await firestoreSync.initConnection();
         if (!isMounted) return;

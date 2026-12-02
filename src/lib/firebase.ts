@@ -2,6 +2,7 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { resolveCarRentalBrandSlug } from '../tenantBootstrap';
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
@@ -36,8 +37,15 @@ export interface FirestoreErrorInfo {
 }
 
 export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const errMsg = error instanceof Error ? error.message : String(error);
+  const isPermDenied = /permission|insufficient|permission-denied|unauthenticated/i.test(errMsg);
+  const isCustomTenantGuest = Boolean(resolveCarRentalBrandSlug() && !auth.currentUser);
+  if (isPermDenied || isCustomTenantGuest) {
+    console.debug('[Firestore Tenant Offline Fallback]', operationType, path, errMsg);
+    return;
+  }
   const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
+    error: errMsg,
     authInfo: {
       userId: auth.currentUser?.uid || null,
       email: auth.currentUser?.email || null,

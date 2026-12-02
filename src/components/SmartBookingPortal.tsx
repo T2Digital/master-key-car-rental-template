@@ -135,7 +135,7 @@ export const SmartBookingPortal: React.FC = () => {
             <div className="max-w-3xl mx-auto space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold">
                 <KeyRound className="w-3.5 h-3.5" />
-                <span>ماستر كي لتأجير وتوريد السيارات - K R M</span>
+                <span>{company.name}</span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-black text-white font-['Cairo',sans-serif]">
                 احجز سيارتك الفاخرة بسهولة وشفافية تامة
@@ -155,7 +155,7 @@ export const SmartBookingPortal: React.FC = () => {
                 تم استلام طلب حجزك بنجاح!
               </h3>
               <p className="text-sm text-slate-300">
-                شكراً لاختيارك ماستر كي (K R M). تم تسجيل طلب الحجز الخاص بك لسيارة <strong className="text-amber-400">{selectedCar?.name}</strong> وسيقوم فريق خدمة العملاء بالتواصل معك فوراً لتأكيد الاستلام وتحرير العقد الرسمي.
+                شكراً لاختيارك {company.name}. تم تسجيل طلب الحجز الخاص بك لسيارة <strong className="text-amber-400">{selectedCar?.name}</strong> وسيقوم فريق خدمة العملاء بالتواصل معك فوراً لتأكيد الاستلام وتحرير العقد الرسمي.
               </p>
               <div className="pt-4 flex justify-center gap-3">
                 <button

@@ -40,6 +40,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigateToContracts,
 }) => {
   const { 
+    company,
     financialStats, 
     cars, 
     contracts, 
@@ -82,7 +83,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>نظام ماستر كي (KRM) الذكي لإدارة تأجير السيارات</span>
+              <span>نظام {company.name} الذكي لإدارة تأجير السيارات</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white font-['Cairo',sans-serif]">
               لوحة التحكم المالية والتشغيلية

@@ -21,6 +21,7 @@ import { useApp } from '../context/AppContext';
 
 import { PWAInstallButton } from './PWAInstallButton';
 import { BrandLogo } from './BrandLogo';
+import { resolveCarRentalBrandSlug } from '../tenantBootstrap';
 
 interface NavbarProps {
   onOpenNewContract: () => void;
@@ -28,6 +29,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenNewContract }) => {
   const { activeTab, setActiveTab, bookings, financialStats, company, cloudStatus } = useApp();
+  const isCustomTenant = Boolean(resolveCarRentalBrandSlug());
   
   const pendingBookingsCount = bookings.filter(b => b.status === 'pending').length;
   const dueInstallmentsCount = financialStats.upcomingInstallments.filter(i => i.isDueSoon).length;
@@ -106,25 +108,43 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewContract }) => {
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>{company.name}</span>
             </span>
-            <span className="hidden sm:inline-block text-slate-600">|</span>
-            <span className="hidden md:inline">س.ت : {company.commercialRecord}</span>
-            <span className="hidden sm:inline-block text-slate-600">|</span>
-            <span className="hidden md:inline">ب.ض: {company.taxCard}</span>
-            <span className="hidden sm:inline-block text-slate-600">|</span>
-            <span className="text-slate-300">{company.courtJurisdiction}</span>
+            {company.commercialRecord && (
+              <>
+                <span className="hidden sm:inline-block text-slate-600">|</span>
+                <span className="hidden md:inline">س.ت : {company.commercialRecord}</span>
+              </>
+            )}
+            {company.taxCard && (
+              <>
+                <span className="hidden sm:inline-block text-slate-600">|</span>
+                <span className="hidden md:inline">ب.ض: {company.taxCard}</span>
+              </>
+            )}
+            {company.courtJurisdiction && (
+              <>
+                <span className="hidden sm:inline-block text-slate-600">|</span>
+                <span className="text-slate-300">{company.courtJurisdiction}</span>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-4 flex-wrap text-xs">
-            <a href={`tel:${company.phone}`} className="flex items-center gap-1 hover:text-amber-400 transition-colors text-slate-300">
-              <Phone className="w-3 h-3 text-amber-500" />
-              <span dir="ltr">{company.phone}</span>
-            </a>
-            <span className="text-slate-600">/</span>
-            <a href={`tel:${company.officePhone}`} className="flex items-center gap-1 hover:text-amber-400 transition-colors text-slate-300">
-              <Phone className="w-3 h-3 text-amber-500" />
-              <span>المكتب:</span>
-              <span dir="ltr">{company.officePhone}</span>
-            </a>
+            {company.phone && (
+              <a href={`tel:${company.phone}`} className="flex items-center gap-1 hover:text-amber-400 transition-colors text-slate-300">
+                <Phone className="w-3 h-3 text-amber-500" />
+                <span dir="ltr">{company.phone}</span>
+              </a>
+            )}
+            {company.officePhone && company.officePhone !== company.phone && (
+              <>
+                <span className="text-slate-600">/</span>
+                <a href={`tel:${company.officePhone}`} className="flex items-center gap-1 hover:text-amber-400 transition-colors text-slate-300">
+                  <Phone className="w-3 h-3 text-amber-500" />
+                  <span>المكتب:</span>
+                  <span dir="ltr">{company.officePhone}</span>
+                </a>
+              </>
+            )}
             {dueInstallmentsCount > 0 && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px]">
                 <BellRing className="w-3 h-3 text-rose-400 animate-bounce" />
@@ -150,13 +170,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewContract }) => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-lg font-black tracking-wide text-white group-hover:text-amber-400 transition-colors font-['Cairo',sans-serif]">
-                  CAREEM • MASTER KEY
+                  {isCustomTenant ? company.name : 'CAREEM • MASTER KEY'}
                 </span>
                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950 font-mono">
-                  K R M
+                  {isCustomTenant ? 'VIP FLEET' : 'K R M'}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">لتأجير وتوريد السيارات (كريم كرم محرم)</p>
+              <p className="text-xs text-slate-400">
+                {isCustomTenant ? 'إدارة الأسطول وعقود الإيجار والحجوزات' : 'لتأجير وتوريد السيارات (كريم كرم محرم)'}
+              </p>
             </div>
           </div>
 

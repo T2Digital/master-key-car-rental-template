@@ -351,7 +351,7 @@ const MainContent: React.FC = () => {
 
       {/* Footer */}
       <footer className="border-t border-slate-800/80 bg-slate-950 py-6 text-center text-xs text-slate-500 no-print">
-        <p>ماستر كي (K R M) لتأجير وتوريد السيارات © {new Date().getFullYear()} — نظام الإدارة وعقود التأجير الرسمية ومزامنة شيت الحسابات</p>
+        <p>{company.name} © {new Date().getFullYear()} — نظام الإدارة وعقود التأجير الرسمية ومزامنة شيت الحسابات</p>
       </footer>
 
     </div>

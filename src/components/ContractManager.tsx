@@ -38,7 +38,7 @@ export const ContractManager: React.FC<ContractManagerProps> = ({
   onOpenRenewModal,
   onOpenInvoiceModal,
 }) => {
-  const { contracts, generateInvoiceForContract, deleteContract } = useApp();
+  const { contracts, generateInvoiceForContract, deleteContract, company } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
@@ -94,7 +94,7 @@ export const ContractManager: React.FC<ContractManagerProps> = ({
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-400">
-            إنشاء، طباعة، تجديد، وإغلاق عقود الإيجار المطابقة لنموذج ماستر كي (KRM) مع حساب الكيلومترات الزائدة (120 كم/يوم).
+            إنشاء، طباعة، تجديد، وإغلاق عقود الإيجار المطابقة لنموذج {company.name} مع حساب الكيلومترات الزائدة ({company.dailyKmAllowance} كم/يوم).
           </p>
         </div>
 
