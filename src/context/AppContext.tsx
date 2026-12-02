@@ -22,6 +22,7 @@ import {
   initialBookings 
 } from '../data/initialData';
 import { firestoreSync } from '../services/firestoreSync';
+import { resolveCarRentalBrandSlug } from '../tenantBootstrap';
 
 interface AppContextType {
   cloudStatus: 'connected' | 'connecting' | 'offline';
@@ -149,14 +150,20 @@ if (typeof window !== 'undefined') {
   }
 }
 
+const getTenantStoragePrefix = () => {
+  const slug = resolveCarRentalBrandSlug();
+  return slug ? `mk_tenant_${slug}` : 'mk';
+};
+
 const STORAGE_KEYS = {
-  CARS: 'mk_fleet_cars_v8_live',
-  CUSTOMERS: 'mk_crm_customers_v8_live',
-  CONTRACTS: 'mk_contracts_v8_live',
-  SHEET: 'mk_google_sheet_rows_v8_live',
-  OPERATIONS: 'mk_operation_rows_v8_live',
-  INVOICES: 'mk_invoices_v8_live',
-  BOOKINGS: 'mk_bookings_v8_live',
+  get CARS() { return `${getTenantStoragePrefix()}_fleet_cars_v8_live`; },
+  get CUSTOMERS() { return `${getTenantStoragePrefix()}_crm_customers_v8_live`; },
+  get CONTRACTS() { return `${getTenantStoragePrefix()}_contracts_v8_live`; },
+  get SHEET() { return `${getTenantStoragePrefix()}_google_sheet_rows_v8_live`; },
+  get OPERATIONS() { return `${getTenantStoragePrefix()}_operation_rows_v8_live`; },
+  get INVOICES() { return `${getTenantStoragePrefix()}_invoices_v8_live`; },
+  get BOOKINGS() { return `${getTenantStoragePrefix()}_bookings_v8_live`; },
+  get COMPANY() { return `${getTenantStoragePrefix()}_company_info_v8`; },
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -191,13 +198,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const [company, setCompany] = useState<CompanyInfo>(() => {
+    let parsedSaved: Partial<CompanyInfo> = {};
     try {
-      const saved = localStorage.getItem('mk_company_info_v8');
-      if (saved) return { ...companyInfo, ...JSON.parse(saved) };
+      const saved = localStorage.getItem(STORAGE_KEYS.COMPANY);
+      if (saved) parsedSaved = JSON.parse(saved);
     } catch {}
     const b = (typeof window !== 'undefined' && (window as any).__TENANT_BRAND__) || null;
     return {
       ...companyInfo,
+      ...parsedSaved,
       ...(b?.name ? { name: b.name } : {}),
       ...(b?.phone ? { phone: b.phone } : {}),
       ...(b?.commercialRegister ? { commercialRecord: b.commercialRegister } : {}),
@@ -208,7 +217,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateCompanyInfo = (updates: Partial<CompanyInfo>) => {
     setCompany(prev => {
       const next = { ...prev, ...updates };
-      try { localStorage.setItem('mk_company_info_v8', JSON.stringify(next)); } catch {}
+      try { localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(next)); } catch {}
       firestoreSync.saveCompanyInfo(next).catch(() => {});
       return next;
     });
@@ -219,7 +228,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : initialBookings;
   });
 
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'contracts' | 'fleet' | 'crm' | 'sheet' | 'bookings' | 'calculator' | 'settings'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'contracts' | 'fleet' | 'crm' | 'sheet' | 'bookings' | 'calculator' | 'settings'>(() => {
+    if (typeof window !== 'undefined') {
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      if (tab && ['dashboard', 'contracts', 'fleet', 'crm', 'sheet', 'bookings', 'calculator', 'settings'].includes(tab)) {
+        return tab as any;
+      }
+      if ((window as any).__TENANT_SSO_USER__) return 'dashboard';
+    }
+    return 'dashboard';
+  });
   const [selectedContract, setSelectedContract] = useState<Contract | null>(null);
   const [selectedCar, setSelectedCar] = useState<Car | null>(null);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
@@ -310,7 +328,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (cloudCompany && cloudCompany.name) {
             setCompany(prev => {
               const merged = { ...prev, ...cloudCompany };
-              try { localStorage.setItem('mk_company_info_v8', JSON.stringify(merged)); } catch {}
+              try { localStorage.setItem(STORAGE_KEYS.COMPANY, JSON.stringify(merged)); } catch {}
               return merged;
             });
           }

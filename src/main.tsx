@@ -4,10 +4,10 @@ import App from './App.tsx';
 import './index.css';
 import { initTenantBootstrap } from './tenantBootstrap';
 
-initTenantBootstrap();
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+initTenantBootstrap().finally(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});
