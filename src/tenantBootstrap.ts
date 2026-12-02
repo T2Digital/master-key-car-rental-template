@@ -27,7 +27,17 @@ export function resolveCarRentalBrandSlug(): string | null {
   return slug;
 }
 
-const DEFAULT_TOKENS = ['ماستر كي لتأجير السيارات', 'ماستر كي', 'Master Key KRM', 'Master Key'];
+const DEFAULT_TOKENS = [
+  'ماستر كي (K R M) لتأجير وتوريد السيارات (كريم كرم محرم)',
+  'ماستر كي (K R M) لتأجير وتوريد السيارات',
+  'ماستر كي لتأجير السيارات',
+  'ماستر كي',
+  'كريم كرم محرم',
+  'CAREEM • MASTER KEY',
+  'CAREEM CAR RENTAL',
+  'Master Key KRM',
+  'Master Key',
+];
 const DEFAULT_SUBTITLE = 'تأجير السيارات وإدارة الأسطول والعقود';
 
 function renderGateOverlay(id: string, html: string, zIndex: number) {
