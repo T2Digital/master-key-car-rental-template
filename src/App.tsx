@@ -1,25 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { DashboardView } from './components/DashboardView';
-import { ContractManager } from './components/ContractManager';
-import { ContractDocument } from './components/ContractDocument';
-import { GoogleSheetSyncView } from './components/GoogleSheetSyncView';
-import { FleetManager } from './components/FleetManager';
-import { CustomerCRM } from './components/CustomerCRM';
-import { SmartBookingPortal } from './components/SmartBookingPortal';
-import { RentalCalculator } from './components/RentalCalculator';
-import { InvoiceModal } from './components/InvoiceModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 
-// Modals
-import { NewContractModal } from './components/modals/NewContractModal';
-import { CloseContractModal } from './components/modals/CloseContractModal';
-import { RenewContractModal } from './components/modals/RenewContractModal';
-import { UpdateOdometerModal } from './components/modals/UpdateOdometerModal';
-import { NewTransactionModal } from './components/modals/NewTransactionModal';
-import { NewCarModal } from './components/modals/NewCarModal';
-import { NewCustomerModal } from './components/modals/NewCustomerModal';
+// Lazy-loaded tabs & heavy modals for fast mobile first paint
+const ContractManager = React.lazy(() => import('./components/ContractManager').then(m => ({ default: m.ContractManager })));
+const ContractDocument = React.lazy(() => import('./components/ContractDocument').then(m => ({ default: m.ContractDocument })));
+const GoogleSheetSyncView = React.lazy(() => import('./components/GoogleSheetSyncView').then(m => ({ default: m.GoogleSheetSyncView })));
+const FleetManager = React.lazy(() => import('./components/FleetManager').then(m => ({ default: m.FleetManager })));
+const CustomerCRM = React.lazy(() => import('./components/CustomerCRM').then(m => ({ default: m.CustomerCRM })));
+const SmartBookingPortal = React.lazy(() => import('./components/SmartBookingPortal').then(m => ({ default: m.SmartBookingPortal })));
+const RentalCalculator = React.lazy(() => import('./components/RentalCalculator').then(m => ({ default: m.RentalCalculator })));
+const InvoiceModal = React.lazy(() => import('./components/InvoiceModal').then(m => ({ default: m.InvoiceModal })));
+
+const NewContractModal = React.lazy(() => import('./components/modals/NewContractModal').then(m => ({ default: m.NewContractModal })));
+const CloseContractModal = React.lazy(() => import('./components/modals/CloseContractModal').then(m => ({ default: m.CloseContractModal })));
+const RenewContractModal = React.lazy(() => import('./components/modals/RenewContractModal').then(m => ({ default: m.RenewContractModal })));
+const UpdateOdometerModal = React.lazy(() => import('./components/modals/UpdateOdometerModal').then(m => ({ default: m.UpdateOdometerModal })));
+const NewTransactionModal = React.lazy(() => import('./components/modals/NewTransactionModal').then(m => ({ default: m.NewTransactionModal })));
+const NewCarModal = React.lazy(() => import('./components/modals/NewCarModal').then(m => ({ default: m.NewCarModal })));
+const NewCustomerModal = React.lazy(() => import('./components/modals/NewCustomerModal').then(m => ({ default: m.NewCustomerModal })));
 
 import { Car, Customer, Contract, Invoice } from './types';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
@@ -114,6 +115,7 @@ const MainContent: React.FC = () => {
 
       {/* Main Dynamic View */}
       <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-6 pb-16 no-print">
+        <Suspense fallback={<div className="py-16 text-center text-sm text-amber-400 font-bold">جاري تحميل القسم...</div>}>
         {activeTab === 'dashboard' && (
           <DashboardView
             onNavigateToSheet={() => setActiveTab('sheet')}
@@ -224,7 +226,10 @@ const MainContent: React.FC = () => {
             </button>
           </div>
         )}
+        </Suspense>
       </main>
+
+      <Suspense fallback={null}>
 
       {/* Contract Printable Viewer Modal (Full Screen with direct Print) */}
       {viewingContract && (
@@ -331,6 +336,7 @@ const MainContent: React.FC = () => {
         isOpen={isNewCustomerModalOpen}
         onClose={() => setIsNewCustomerModalOpen(false)}
       />
+      </Suspense>
 
       {/* PWA Offline Network Banner */}
       <OfflineIndicator />
